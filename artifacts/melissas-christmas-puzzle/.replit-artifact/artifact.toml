@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Melissa's Christmas Puzzle"
+description = "A cheerful, phone-friendly Christmas jigsaw gift for Melissa, with a family-photo puzzle, a cozy Christmas-village and cinnamon-roll theme, and a tray for managing pieces."
+version = "1.0.0"
+id = "artifacts/melissas-christmas-puzzle"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23106
+
+[services.development]
+run = "pnpm --filter @workspace/melissas-christmas-puzzle run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/melissas-christmas-puzzle", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/melissas-christmas-puzzle/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23106"
+BASE_PATH = "/"
