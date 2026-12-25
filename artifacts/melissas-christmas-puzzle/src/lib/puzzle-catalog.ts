@@ -139,9 +139,9 @@ export const PUZZLE_CATALOG: PuzzleDefinition[] = [
   {
     id: 'road-trip-crew',
     title: 'Road Trip Crew',
-    subtitle: 'The family gathered in front of the white van',
+    subtitle: 'Civil Air Patrol outing',
     image: 'assets/road-trip-crew.jpg',
-    alt: 'Family group photo in front of a white van',
+    alt: 'Family group photo from a Civil Air Patrol outing',
     group: 'family',
     width: 640,
     height: 480,
