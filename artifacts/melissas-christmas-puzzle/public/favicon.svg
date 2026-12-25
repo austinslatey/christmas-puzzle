@@ -1,3 +1,9 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <rect width="180" height="180" rx="40" fill="#1C3D32"/>
+  <path d="M90 28 68 62h14L52 98h16L40 140h100l-28-42h16L98 62h14L90 28Z" fill="#3F7A58"/>
+  <path d="M90 22 80 38h20L90 22Z" fill="#F0C85A"/>
+  <rect x="82" y="140" width="16" height="16" rx="2" fill="#8A5538"/>
+  <circle cx="74" cy="86" r="5" fill="#C45345"/>
+  <circle cx="104" cy="104" r="5" fill="#F0C85A"/>
+  <circle cx="86" cy="118" r="4.5" fill="#7EB0D6"/>
 </svg>

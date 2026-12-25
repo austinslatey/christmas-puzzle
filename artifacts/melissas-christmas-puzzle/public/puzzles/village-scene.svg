@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#142E39"/>
+      <stop offset=".62" stop-color="#355C5B"/>
+      <stop offset="1" stop-color="#D99C69"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="600" y1="480" x2="600" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EA"/>
+      <stop offset="1" stop-color="#E8E7D7"/>
+    </linearGradient>
+    <linearGradient id="cocoa" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#D49558"/>
+      <stop offset="1" stop-color="#9A573A"/>
+    </linearGradient>
+    <pattern id="snowfall" width="170" height="150" patternUnits="userSpaceOnUse">
+      <circle cx="18" cy="30" r="3" fill="#FFF9EA" fill-opacity=".9"/>
+      <circle cx="102" cy="73" r="2" fill="#FFF9EA" fill-opacity=".72"/>
+      <circle cx="144" cy="18" r="2.5" fill="#FFF9EA" fill-opacity=".78"/>
+      <circle cx="55" cy="128" r="2" fill="#FFF9EA" fill-opacity=".7"/>
+    </pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <circle cx="961" cy="157" r="93" fill="#F5D89C" fill-opacity=".3" filter="url(#glow)"/>
+  <circle cx="961" cy="157" r="48" fill="#F5D89C"/>
+  <path d="M0 414 111 276l88 105 120-180 129 179 111-115 150 159 131-198 109 152 118-117 133 159v204H0V414Z" fill="#D7E0D6" fill-opacity=".26"/>
+  <path d="M0 508 112 373l102 109 111-147 129 150 99-119 128 151 115-156 95 123 117-108 111 132 81-62v232H0V508Z" fill="#A8C2B8" fill-opacity=".45"/>
+  <rect width="1200" height="430" fill="url(#snowfall)"/>
+  <path d="M0 609c130-46 210-39 339-5 144 38 220-12 371-22 195-14 274 29 490-5v323H0V609Z" fill="url(#snow)"/>
+  <!-- The Christmas village -->
+  <g stroke="#4A4038" stroke-width="8" stroke-linejoin="round">
+    <path d="M123 602V459l119-99 121 99v153H123Z" fill="#B95745"/>
+    <path d="m104 467 138-122 139 122-24 18-115-101-113 101-25-18Z" fill="#FFF8E8"/>
+    <path d="M211 602V515h66v87" fill="#68483A"/>
+    <path d="M148 487h39v44h-39zM300 487h39v44h-39z" fill="#F6D889" stroke-width="6"/>
+    <path d="M445 607V411l148-121 148 121v196H445Z" fill="#D9A15F"/>
+    <path d="m425 418 168-138 168 138-28 20-140-113-140 113-28-20Z" fill="#FFF8E8"/>
+    <path d="M551 607V492h76v115" fill="#744B39"/>
+    <path d="M475 447h46v49h-46zM667 447h46v49h-46zM563 371h60v57h-60z" fill="#F6D889" stroke-width="6"/>
+    <path d="M823 607V474l112-91 114 91v133H823Z" fill="#52766C"/>
+    <path d="m805 482 130-109 131 109-25 18-106-88-106 88-24-18Z" fill="#FFF8E8"/>
+    <path d="M911 607V522h59v85" fill="#714B3A"/>
+    <path d="M845 498h37v40h-37zM989 498h37v40h-37z" fill="#F6D889" stroke-width="6"/>
+  </g>
+  <path d="M237 343v-73" stroke="#4A4038" stroke-width="12" stroke-linecap="round"/>
+  <path d="M588 286v-83" stroke="#4A4038" stroke-width="14" stroke-linecap="round"/>
+  <path d="M933 377v-64" stroke="#4A4038" stroke-width="11" stroke-linecap="round"/>
+  <g fill="#E8B95F">
+    <circle cx="167" cy="539" r="7"/><circle cx="320" cy="545" r="7"/>
+    <circle cx="492" cy="517" r="7"/><circle cx="690" cy="517" r="7"/>
+    <circle cx="857" cy="549" r="7"/><circle cx="1010" cy="549" r="7"/>
+  </g>
+  <!-- Fir trees -->
+  <g>
+    <path d="m62 628 39-76 39 76h-27l42 76H47l42-76H62Z" fill="#31584D"/>
+    <path d="m1085 623 43-84 43 84h-29l45 82h-118l45-82h-29Z" fill="#31584D"/>
+    <path d="M96 698h12v66H96zM1123 693h13v71h-13z" fill="#76513D"/>
+    <circle cx="100" cy="602" r="5" fill="#C95B4A"/><circle cx="1127" cy="590" r="5" fill="#D5B36C"/>
+  </g>
+  <!-- A plate of cinnamon rolls in the foreground -->
+  <ellipse cx="667" cy="806" rx="315" ry="54" fill="#D5C9AE"/>
+  <ellipse cx="667" cy="792" rx="286" ry="54" fill="#FFF9EA"/>
+  <ellipse cx="667" cy="785" rx="228" ry="35" fill="#E5D7BD"/>
+  <g>
+    <ellipse cx="557" cy="754" rx="74" ry="63" fill="#B56940"/>
+    <ellipse cx="557" cy="746" rx="58" ry="48" fill="url(#cocoa)"/>
+    <path d="M554 713c-31 0-46 39-17 48 30 10 39-30 11-28-14 1-17 21-1 23 10 1 13-14 4-15" stroke="#F2D29B" stroke-width="9" stroke-linecap="round"/>
+    <path d="M527 722c13-18 37-23 59-10M523 752c2 23 20 39 41 42" stroke="#FFE8B8" stroke-width="7" stroke-linecap="round" opacity=".82"/>
+    <ellipse cx="682" cy="747" rx="78" ry="66" fill="#A95E3E"/>
+    <ellipse cx="682" cy="738" rx="61" ry="49" fill="url(#cocoa)"/>
+    <path d="M680 704c-32 0-47 39-17 48 31 10 40-30 11-28-14 1-18 21-1 23 10 1 14-14 4-15" stroke="#F2D29B" stroke-width="9" stroke-linecap="round"/>
+    <path d="M651 713c14-18 38-23 60-10M649 746c3 24 20 40 42 43" stroke="#FFE8B8" stroke-width="7" stroke-linecap="round" opacity=".82"/>
+    <ellipse cx="796" cy="762" rx="67" ry="57" fill="#B56940"/>
+    <ellipse cx="796" cy="754" rx="52" ry="43" fill="url(#cocoa)"/>
+    <path d="M794 724c-29 0-41 34-15 42 28 9 36-27 10-25-13 1-16 19-1 20 9 1 12-12 3-13" stroke="#F2D29B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M769 731c12-16 33-20 53-9M767 758c2 21 18 34 37 37" stroke="#FFE8B8" stroke-width="6" stroke-linecap="round" opacity=".82"/>
+  </g>
+  <g fill="#31584D">
+    <path d="M360 822c40-36 75-35 106-22-32 31-65 40-106 22Z"/>
+    <path d="M864 822c-40-36-75-35-106-22 32 31 65 40 106 22Z"/>
+  </g>
+  <g fill="#C95746">
+    <circle cx="411" cy="813" r="9"/><circle cx="445" cy="820" r="8"/>
+    <circle cx="815" cy="812" r="9"/><circle cx="781" cy="821" r="8"/>
+  </g>
+  <path d="M0 0h1200v900H0z" fill="#E9B478" fill-opacity=".035"/>
+</svg>
