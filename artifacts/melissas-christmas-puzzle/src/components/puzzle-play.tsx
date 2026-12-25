@@ -1,7 +1,11 @@
 import {
   type DragEvent as ReactDragEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -10,6 +14,8 @@ import {
   Eye,
   ImagePlus,
   LockKeyhole,
+  Maximize2,
+  Minimize2,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -67,7 +73,17 @@ export function PuzzlePlay({
   const [showCelebration, setShowCelebration] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [mobileTray, setMobileTray] = useState<'bin' | 'saved'>('bin');
+  const [trayExpanded, setTrayExpanded] = useState(false);
+  const [trayScroll, setTrayScroll] = useState({ start: true, end: true });
   const [canDrag, setCanDrag] = useState(true);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLDivElement>(null);
+  const pointerGesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    moved: boolean;
+  } | null>(null);
 
   const selectedPiece =
     game.pieces.find((piece) => piece.id === selectedId) ?? null;
@@ -140,8 +156,108 @@ export function PuzzlePlay({
     return () => media.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    document.body.classList.add('is-playing');
+    const media = window.matchMedia('(max-width: 760px)');
+    const dock = dockRef.current;
+    const applyDockHeight = () => {
+      if (!media.matches || !dock) {
+        document.documentElement.style.removeProperty('--mobile-dock-height');
+        return;
+      }
+      document.documentElement.style.setProperty(
+        '--mobile-dock-height',
+        `${Math.ceil(dock.getBoundingClientRect().height)}px`,
+      );
+    };
+    applyDockHeight();
+    const observer = dock ? new ResizeObserver(applyDockHeight) : null;
+    if (dock && observer) observer.observe(dock);
+    media.addEventListener('change', applyDockHeight);
+    window.addEventListener('resize', applyDockHeight);
+    return () => {
+      document.body.classList.remove('is-playing');
+      document.documentElement.style.removeProperty('--mobile-dock-height');
+      observer?.disconnect();
+      media.removeEventListener('change', applyDockHeight);
+      window.removeEventListener('resize', applyDockHeight);
+    };
+  }, []);
+
+  const visibleTrayPieces = mobileTray === 'bin' ? binPieces : savedPieces;
+  const trayCanScroll = !(trayScroll.start && trayScroll.end);
+
+  const updateTrayScroll = () => {
+    const tray = trayRef.current;
+    if (!tray) return;
+    if (trayExpanded) {
+      setTrayScroll({
+        start: tray.scrollTop <= 2,
+        end: tray.scrollTop + tray.clientHeight >= tray.scrollHeight - 2,
+      });
+      return;
+    }
+    setTrayScroll({
+      start: tray.scrollLeft <= 4,
+      end: tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 4,
+    });
+  };
+
+  useLayoutEffect(() => {
+    const tray = trayRef.current;
+    if (!tray) return;
+    tray.scrollTo({ left: 0, top: 0 });
+    updateTrayScroll();
+  }, [mobileTray, trayExpanded, visibleTrayPieces.length]);
+
+  useEffect(() => {
+    if (selectedId === null) return;
+    const tray = trayRef.current;
+    const piece = tray?.querySelector<HTMLElement>(
+      `[data-testid="piece-${selectedId}"]`,
+    );
+    piece?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: 'smooth',
+    });
+    updateTrayScroll();
+  }, [selectedId, trayExpanded, mobileTray]);
+
+  const onPiecePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    pointerGesture.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+    };
+  };
+
+  const onPiecePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const gesture = pointerGesture.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    if (
+      Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 12
+    ) {
+      gesture.moved = true;
+    }
+  };
+
+  const consumePieceTap = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const gesture = pointerGesture.current;
+    pointerGesture.current = null;
+    if (gesture?.moved) {
+      event.preventDefault();
+      event.stopPropagation();
+      return false;
+    }
+    return true;
+  };
+
   const choosePiece = (piece: PuzzlePiece) => {
-    setSelectedId((current) => (current === piece.id ? null : piece.id));
+    const nextSelected = selectedId === piece.id ? null : piece.id;
+    setSelectedId(nextSelected);
+    if (nextSelected !== null) setTrayExpanded(false);
     setMessage(
       selectedId === piece.id
         ? 'Piece put down. Tap another piece when you are ready.'
@@ -213,7 +329,15 @@ export function PuzzlePlay({
       data-testid={`piece-${piece.id}`}
       draggable={canDrag}
       onDragStart={(event) => onDragStart(event, piece)}
-      onClick={() => choosePiece(piece)}
+      onPointerDown={onPiecePointerDown}
+      onPointerMove={onPiecePointerMove}
+      onPointerCancel={() => {
+        pointerGesture.current = null;
+      }}
+      onClick={(event) => {
+        if (!consumePieceTap(event)) return;
+        choosePiece(piece);
+      }}
       title={`Piece ${piece.targetSlot + 1} — tap to select`}
     >
       <span
@@ -521,7 +645,7 @@ export function PuzzlePlay({
         </p>
       </div>
 
-      <div className="mobile-dock" data-testid="mobile-dock">
+      <div className="mobile-dock" data-testid="mobile-dock" ref={dockRef}>
         {selectedPiece ? (
           <div className="mobile-selected">
             <span
@@ -569,7 +693,10 @@ export function PuzzlePlay({
             role="tab"
             aria-selected={mobileTray === 'bin'}
             className={`mobile-tray-tab${mobileTray === 'bin' ? ' is-active' : ''}`}
-            onClick={() => setMobileTray('bin')}
+            onClick={() => {
+              setMobileTray('bin');
+              setTrayExpanded(false);
+            }}
           >
             Pieces ({binPieces.length})
           </button>
@@ -578,21 +705,63 @@ export function PuzzlePlay({
             role="tab"
             aria-selected={mobileTray === 'saved'}
             className={`mobile-tray-tab${mobileTray === 'saved' ? ' is-active' : ''}`}
-            onClick={() => setMobileTray('saved')}
+            onClick={() => {
+              setMobileTray('saved');
+              setTrayExpanded(false);
+            }}
           >
             Saved ({savedPieces.length})
           </button>
         </div>
-        <div className="mobile-piece-tray" data-testid="mobile-piece-tray">
-          {(mobileTray === 'bin' ? binPieces : savedPieces).length ? (
-            (mobileTray === 'bin' ? binPieces : savedPieces).map((piece) =>
-              renderPiece(piece, mobileTray),
-            )
-          ) : (
-            <div className="empty-tray">
-              {mobileTray === 'bin' ? 'All pieces are on the board' : 'No saved pieces yet'}
-            </div>
-          )}
+        <div
+          className={`mobile-tray-shell${trayExpanded ? ' is-expanded' : ''}${trayScroll.start ? '' : ' can-scroll-start'}${trayScroll.end ? '' : ' can-scroll-end'}`}
+        >
+          <div className="mobile-tray-toolbar">
+            <p className="mobile-tray-hint">
+              {visibleTrayPieces.length === 0
+                ? mobileTray === 'bin'
+                  ? 'The board has every piece'
+                  : 'Saved pieces will wait here'
+                : trayExpanded
+                  ? 'Scroll to see every piece, then tap one'
+                  : trayCanScroll
+                    ? 'Swipe sideways to see more'
+                    : 'Tap a piece to pick it up'}
+            </p>
+            {trayExpanded || trayCanScroll ? (
+              <button
+                type="button"
+                className="mobile-browse-toggle"
+                onClick={() => setTrayExpanded((current) => !current)}
+                aria-pressed={trayExpanded}
+                data-testid="button-browse-pieces"
+              >
+                {trayExpanded ? (
+                  <>
+                    <Minimize2 aria-hidden="true" /> Show board
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 aria-hidden="true" /> Browse all
+                  </>
+                )}
+              </button>
+            ) : null}
+          </div>
+          <div
+            className={`mobile-piece-tray${trayExpanded ? ' is-expanded' : ''}`}
+            data-testid="mobile-piece-tray"
+            ref={trayRef}
+            onScroll={updateTrayScroll}
+          >
+            {visibleTrayPieces.length ? (
+              visibleTrayPieces.map((piece) => renderPiece(piece, mobileTray))
+            ) : (
+              <div className="empty-tray">
+                {mobileTray === 'bin' ? 'All pieces are on the board' : 'No saved pieces yet'}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
