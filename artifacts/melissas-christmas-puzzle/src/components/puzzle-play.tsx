@@ -72,7 +72,6 @@ export function PuzzlePlay({
   );
   const [showCelebration, setShowCelebration] = useState(false);
   const [showHint, setShowHint] = useState(false);
-  const [mobileTray, setMobileTray] = useState<'bin' | 'saved'>('bin');
   const [trayExpanded, setTrayExpanded] = useState(false);
   const [trayScroll, setTrayScroll] = useState({ start: true, end: true });
   const [canDrag, setCanDrag] = useState(true);
@@ -88,8 +87,7 @@ export function PuzzlePlay({
   const selectedPiece =
     game.pieces.find((piece) => piece.id === selectedId) ?? null;
   const homeCount = placedCount(game);
-  const binPieces = game.pieces.filter((piece) => piece.zone === 'bin');
-  const savedPieces = game.pieces.filter((piece) => piece.zone === 'saved');
+  const binPieces = game.pieces.filter((piece) => piece.zone !== 'board');
   const boardPieces = game.pieces.filter((piece) => piece.zone === 'board');
   const completed = isComplete(game);
 
@@ -184,7 +182,6 @@ export function PuzzlePlay({
     };
   }, []);
 
-  const visibleTrayPieces = mobileTray === 'bin' ? binPieces : savedPieces;
   const trayCanScroll = !(trayScroll.start && trayScroll.end);
 
   const updateTrayScroll = () => {
@@ -208,7 +205,7 @@ export function PuzzlePlay({
     if (!tray) return;
     tray.scrollTo({ left: 0, top: 0 });
     updateTrayScroll();
-  }, [mobileTray, trayExpanded, visibleTrayPieces.length]);
+  }, [trayExpanded, binPieces.length]);
 
   useEffect(() => {
     if (selectedId === null) return;
@@ -222,7 +219,7 @@ export function PuzzlePlay({
       behavior: 'smooth',
     });
     updateTrayScroll();
-  }, [selectedId, trayExpanded, mobileTray]);
+  }, [selectedId, trayExpanded]);
 
   const onPiecePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     pointerGesture.current = {
@@ -257,7 +254,7 @@ export function PuzzlePlay({
   const choosePiece = (piece: PuzzlePiece) => {
     const nextSelected = selectedId === piece.id ? null : piece.id;
     setSelectedId(nextSelected);
-    if (nextSelected !== null) setTrayExpanded(false);
+    setTrayExpanded(false);
     setMessage(
       selectedId === piece.id
         ? 'Piece put down. Tap another piece when you are ready.'
@@ -265,16 +262,13 @@ export function PuzzlePlay({
     );
   };
 
-  const moveToZone = (pieceId: PuzzlePiece['id'], zone: 'bin' | 'saved') => {
+  const returnPieceToBin = (pieceId: PuzzlePiece['id']) => {
     const piece = game.pieces.find((item) => item.id === pieceId);
     if (!piece) return;
-    onChange(movePieceToZone(game, pieceId, zone));
+    onChange(movePieceToZone(game, pieceId, 'bin'));
     setSelectedId(null);
-    setMessage(
-      zone === 'saved'
-        ? `Piece ${piece.targetSlot + 1} saved for later.`
-        : `Piece ${piece.targetSlot + 1} returned to the bin.`,
-    );
+    setTrayExpanded(false);
+    setMessage(`Piece ${piece.targetSlot + 1} returned to the tray.`);
   };
 
   const placeInSlot = (pieceId: number, slot: number) => {
@@ -312,11 +306,11 @@ export function PuzzlePlay({
     setSelectedId(piece.id);
   };
 
-  const dropToZone = (event: ReactDragEvent, zone: 'bin' | 'saved') => {
+  const dropToBin = (event: ReactDragEvent) => {
     event.preventDefault();
     const pieceId = event.dataTransfer.getData('text/plain');
     const piece = game.pieces.find((item) => String(item.id) === pieceId);
-    if (piece) moveToZone(piece.id, zone);
+    if (piece) returnPieceToBin(piece.id);
   };
 
   const renderPiece = (piece: PuzzlePiece, zone: PieceZone) => (
@@ -353,7 +347,10 @@ export function PuzzlePlay({
   );
 
   return (
-    <main className="puzzle-app" style={boardStyle}>
+    <main
+      className={`puzzle-app${selectedPiece ? ' is-selecting' : ''}${trayExpanded ? ' is-browsing' : ''}`}
+      style={boardStyle}
+    >
       <div className="page-shell">
         <header className="topbar">
           <button
@@ -513,7 +510,7 @@ export function PuzzlePlay({
                 {selectedPiece ? (
                   <>
                     <strong>Piece {selectedPiece.targetSlot + 1} selected.</strong>{' '}
-                    Tap a board space or choose a tray.
+                    Tap a board space to place it.
                   </>
                 ) : (
                   message
@@ -527,18 +524,18 @@ export function PuzzlePlay({
                   <button
                     type="button"
                     className="destination-button"
-                    onClick={() => moveToZone(selectedPiece.id, 'saved')}
-                    data-testid="button-save-selected"
+                    onClick={() => returnPieceToBin(selectedPiece.id)}
+                    data-testid="button-bin-selected"
                   >
-                    Save for later
+                    Back in bin
                   </button>
                   <button
                     type="button"
                     className="destination-button"
-                    onClick={() => moveToZone(selectedPiece.id, 'bin')}
-                    data-testid="button-bin-selected"
+                    onClick={() => setSelectedId(null)}
+                    data-testid="button-cancel-selected"
                   >
-                    Back in bin
+                    Cancel
                   </button>
                 </div>
               )}
@@ -549,7 +546,7 @@ export function PuzzlePlay({
             className="tray-card bin-card"
             aria-labelledby="bin-title"
             onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => dropToZone(event, 'bin')}
+            onDrop={dropToBin}
           >
             <div className="tray-heading">
               <h2 id="bin-title">The piece bin</h2>
@@ -571,7 +568,7 @@ export function PuzzlePlay({
               <button
                 type="button"
                 className="destination-button active"
-                onClick={() => moveToZone(selectedPiece.id, 'bin')}
+                onClick={() => returnPieceToBin(selectedPiece.id)}
                 data-testid="button-return-piece"
               >
                 Return selected to bin
@@ -599,40 +596,6 @@ export function PuzzlePlay({
               </p>
             </section>
 
-            <section
-              className="tray-card saved-card"
-              aria-labelledby="saved-title"
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => dropToZone(event, 'saved')}
-            >
-              <div className="tray-heading">
-                <h2 id="saved-title">Saved for later</h2>
-                <span className="count-pill" data-testid="saved-count">
-                  {savedPieces.length}
-                </span>
-              </div>
-              <p className="tray-description">
-                Take a little break. Your pieces will be right here.
-              </p>
-              <div className="piece-tray" data-testid="saved-tray">
-                {savedPieces.length ? (
-                  savedPieces.map((piece) => renderPiece(piece, 'saved'))
-                ) : (
-                  <div className="empty-tray">A cozy spot for a pause</div>
-                )}
-              </div>
-              {selectedPiece && selectedPiece.zone !== 'saved' && (
-                <button
-                  type="button"
-                  className="destination-button active"
-                  onClick={() => moveToZone(selectedPiece.id, 'saved')}
-                  data-testid="button-save-piece"
-                >
-                  Save selected piece
-                </button>
-              )}
-            </section>
-
             <div className="privacy-line">
               <LockKeyhole aria-hidden="true" />
               <span>Your photo and puzzle progress stay on this device.</span>
@@ -640,8 +603,7 @@ export function PuzzlePlay({
           </aside>
         </div>
         <p className="sr-only" data-testid="game-state-summary">
-          {homeCount} correctly placed, {savedPieces.length} saved,{' '}
-          {binPieces.length} in the bin.
+          {homeCount} correctly placed, {binPieces.length} still to place.
         </p>
       </div>
 
@@ -653,117 +615,117 @@ export function PuzzlePlay({
               style={tileBackgroundStyle(image, selectedPiece.targetSlot, cols, rows)}
               aria-hidden="true"
             />
-            <div className="mobile-selected-copy">
-              <p className="mobile-dock-step" role="status" aria-live="polite">
-                Now tap the square where this piece belongs.
-              </p>
-              <div className="mobile-selected-actions">
+            <p className="mobile-dock-step" role="status" aria-live="polite">
+              Tap the square where this piece belongs.
+            </p>
+            <div className="mobile-selected-actions">
+              {selectedPiece.zone === 'board' ? (
                 <button
                   type="button"
                   className="destination-button"
-                  onClick={() => moveToZone(selectedPiece.id, 'saved')}
-                >
-                  Save for later
-                </button>
-                <button
-                  type="button"
-                  className="destination-button"
-                  onClick={() => moveToZone(selectedPiece.id, 'bin')}
+                  onClick={() => returnPieceToBin(selectedPiece.id)}
                 >
                   Put back
                 </button>
-                <button
-                  type="button"
-                  className="destination-button"
-                  onClick={() => setSelectedId(null)}
-                >
-                  Cancel
-                </button>
-              </div>
+              ) : null}
+              <button
+                type="button"
+                className="destination-button"
+                onClick={() => setSelectedId(null)}
+              >
+                Pick another
+              </button>
+              <button
+                type="button"
+                className="destination-button"
+                onClick={() => setSelectedId(null)}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         ) : (
-          <p className="mobile-dock-step" role="status" aria-live="polite">
-            Tap a piece, then tap the board.
-          </p>
-        )}
-        <div className="mobile-tray-tabs" role="tablist" aria-label="Piece trays">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTray === 'bin'}
-            className={`mobile-tray-tab${mobileTray === 'bin' ? ' is-active' : ''}`}
-            onClick={() => {
-              setMobileTray('bin');
-              setTrayExpanded(false);
-            }}
-          >
-            Pieces ({binPieces.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTray === 'saved'}
-            className={`mobile-tray-tab${mobileTray === 'saved' ? ' is-active' : ''}`}
-            onClick={() => {
-              setMobileTray('saved');
-              setTrayExpanded(false);
-            }}
-          >
-            Saved ({savedPieces.length})
-          </button>
-        </div>
-        <div
-          className={`mobile-tray-shell${trayExpanded ? ' is-expanded' : ''}${trayScroll.start ? '' : ' can-scroll-start'}${trayScroll.end ? '' : ' can-scroll-end'}`}
-        >
-          <div className="mobile-tray-toolbar">
-            <p className="mobile-tray-hint">
-              {visibleTrayPieces.length === 0
-                ? mobileTray === 'bin'
-                  ? 'The board has every piece'
-                  : 'Saved pieces will wait here'
-                : trayExpanded
-                  ? 'Scroll to see every piece, then tap one'
+          <>
+            <div className="mobile-tray-toolbar">
+              <p className="mobile-tray-hint" role="status" aria-live="polite">
+                {binPieces.length === 0
+                  ? 'Every piece is on the board'
                   : trayCanScroll
-                    ? 'Swipe sideways to see more'
-                    : 'Tap a piece to pick it up'}
-            </p>
-            {trayExpanded || trayCanScroll ? (
+                    ? 'Swipe to see more, then tap a piece'
+                    : 'Tap a piece, then tap the board'}
+              </p>
+              {trayCanScroll ? (
+                <button
+                  type="button"
+                  className="mobile-browse-toggle"
+                  onClick={() => setTrayExpanded(true)}
+                  aria-pressed={trayExpanded}
+                  data-testid="button-browse-pieces"
+                >
+                  <Maximize2 aria-hidden="true" /> Browse all
+                </button>
+              ) : null}
+            </div>
+            <div
+              className={`mobile-tray-shell${trayScroll.start ? '' : ' can-scroll-start'}${trayScroll.end ? '' : ' can-scroll-end'}`}
+            >
+              <div
+                className="mobile-piece-tray"
+                data-testid="mobile-piece-tray"
+                ref={trayExpanded ? undefined : trayRef}
+                onScroll={updateTrayScroll}
+              >
+                {binPieces.length ? (
+                  binPieces.map((piece) => renderPiece(piece, 'bin'))
+                ) : (
+                  <div className="empty-tray">All pieces are on the board</div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {trayExpanded && !selectedPiece ? (
+        <div
+          className="mobile-browse-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Browse puzzle pieces"
+          data-testid="mobile-browse-sheet"
+        >
+          <button
+            type="button"
+            className="picker-backdrop"
+            aria-label="Close piece browser"
+            onClick={() => setTrayExpanded(false)}
+          />
+          <div className="mobile-browse-card">
+            <div className="mobile-browse-header">
+              <div>
+                <p className="eyebrow">Piece tray</p>
+                <h2>Browse all pieces</h2>
+              </div>
               <button
                 type="button"
                 className="mobile-browse-toggle"
-                onClick={() => setTrayExpanded((current) => !current)}
-                aria-pressed={trayExpanded}
+                onClick={() => setTrayExpanded(false)}
                 data-testid="button-browse-pieces"
               >
-                {trayExpanded ? (
-                  <>
-                    <Minimize2 aria-hidden="true" /> Show board
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 aria-hidden="true" /> Browse all
-                  </>
-                )}
+                <Minimize2 aria-hidden="true" /> Show board
               </button>
-            ) : null}
-          </div>
-          <div
-            className={`mobile-piece-tray${trayExpanded ? ' is-expanded' : ''}`}
-            data-testid="mobile-piece-tray"
-            ref={trayRef}
-            onScroll={updateTrayScroll}
-          >
-            {visibleTrayPieces.length ? (
-              visibleTrayPieces.map((piece) => renderPiece(piece, mobileTray))
-            ) : (
-              <div className="empty-tray">
-                {mobileTray === 'bin' ? 'All pieces are on the board' : 'No saved pieces yet'}
-              </div>
-            )}
+            </div>
+            <div
+              className="mobile-piece-tray is-expanded"
+              data-testid="mobile-piece-tray-browse"
+              ref={trayRef}
+              onScroll={updateTrayScroll}
+            >
+              {binPieces.map((piece) => renderPiece(piece, 'bin'))}
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
 
       {showHint && (
         <div

@@ -26,7 +26,7 @@ On a wide screen, the board sits beside the piece bin and picture preview.
 
 ### Mobile piece tray
 
-On a phone, pieces sit in a two-row tray at the bottom. Swipe sideways to browse, tap a piece, then tap the board.
+On a phone, the board stays large. Pieces sit in a single-row tray at the bottom; Browse all opens a sheet, and selecting a piece collapses the tray so the board is easy to tap.
 
 ![Mobile puzzle play with the bottom piece tray](docs/screenshots/mobile-piece-tray.png)
 
@@ -40,7 +40,7 @@ On a phone, pieces sit in a two-row tray at the bottom. Swipe sideways to browse
   - Ms. Claus — 48 pieces
 - 12 personal family photo puzzles, plus holiday illustrations
 - Puzzle board that keeps each picture's real aspect ratio, including portrait, landscape, and square photos
-- Tap-friendly mobile piece tray with swipe browsing and a Browse all view for larger puzzles
+- Tap-friendly mobile play: a large board, a slim piece tray, and a compact selected-piece bar
 - Optional custom photo upload
 - Progress saved in the browser so a puzzle can be continued later
 

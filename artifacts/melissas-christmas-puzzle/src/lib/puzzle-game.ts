@@ -87,7 +87,7 @@ export function loadLibrary(): SavedLibrary {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
-      if (isSavedLibrary(parsed)) return parsed;
+      if (isSavedLibrary(parsed)) return restoreLibrary(parsed);
     }
 
     const migrated = migrateLegacyState();
@@ -118,7 +118,29 @@ export function getSession(
     return null;
   }
   if (saved.difficultyId !== difficultyId) return null;
-  return saved;
+  return restoreLoosePieces(saved);
+}
+
+function restoreLoosePieces(state: PuzzleState): PuzzleState {
+  if (!state.pieces.some((piece) => piece.zone === 'saved')) return state;
+  return {
+    ...state,
+    pieces: state.pieces.map((piece) =>
+      piece.zone === 'saved' ? { ...piece, zone: 'bin', slot: null } : piece,
+    ),
+  };
+}
+
+function restoreLibrary(library: SavedLibrary): SavedLibrary {
+  return {
+    ...library,
+    sessions: Object.fromEntries(
+      Object.entries(library.sessions).map(([key, state]) => [
+        key,
+        restoreLoosePieces(state),
+      ]),
+    ),
+  };
 }
 
 export function upsertSession(
