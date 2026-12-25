@@ -129,9 +129,9 @@ export const PUZZLE_CATALOG: PuzzleDefinition[] = [
   {
     id: 'evening-out',
     title: 'Evening Out',
-    subtitle: 'Mom, Dad, and son smiling at the banquet',
+    subtitle: 'Mom, Dad, and son smiling at the wedding',
     image: 'assets/evening-out.jpg',
-    alt: 'Mom, Dad, and son smiling together at a banquet table',
+    alt: 'Mom, Dad, and son smiling together at a wedding table',
     group: 'family',
     width: 960,
     height: 640,
