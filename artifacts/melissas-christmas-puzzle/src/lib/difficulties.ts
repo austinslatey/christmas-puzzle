@@ -32,7 +32,7 @@ export const DIFFICULTIES: Difficulty[] = [
   },
   {
     id: 'ms-claus',
-    label: 'Ms. Claus',
+    label: 'Mrs. Claus',
     cols: 8,
     rows: 6,
     blurb: 'The workshop special — every last piece.',
