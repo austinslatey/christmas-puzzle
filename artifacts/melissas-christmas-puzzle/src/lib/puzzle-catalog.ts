@@ -8,6 +8,7 @@
  * 3. Keep `image` as the path under `public/`, for example `assets/our-christmas.jpg`.
  *
  * Family photos are listed first so they appear at the top of the puzzle picker.
+ * The first four family photos are the featured Christmas pictures.
  * The board uses each picture's real aspect ratio, so portrait, landscape, and
  * square photos stay undistorted.
  */
@@ -29,6 +30,49 @@ export type PuzzleDefinition = {
 export const CUSTOM_PHOTO_ID = 'custom-photo';
 
 export const PUZZLE_CATALOG: PuzzleDefinition[] = [
+  {
+    id: 'visit-with-santa',
+    title: 'Visit with Santa',
+    subtitle: 'A throwback photo of the three kids with Santa',
+    image: 'assets/visit-with-santa.jpg',
+    alt: 'Throwback photo of the three kids visiting Santa',
+    group: 'family',
+    width: 640,
+    height: 1317,
+    thumbPosition: 'center 36%',
+  },
+  {
+    id: 'holiday-smiles',
+    title: 'Holiday Smiles',
+    subtitle: 'Mom with the two younger kids in holiday outfits',
+    image: 'assets/holiday-smiles.jpg',
+    alt: 'Mom with the two younger kids in holiday outfits',
+    group: 'family',
+    width: 1080,
+    height: 1080,
+    thumbPosition: 'center 42%',
+  },
+  {
+    id: 'christmas-portrait',
+    title: 'Christmas Portrait',
+    subtitle: 'The three kids by the tree and fireplace',
+    image: 'assets/christmas-portrait.jpg',
+    alt: 'Holiday portrait of the three kids by the Christmas tree and fireplace',
+    group: 'family',
+    width: 720,
+    height: 960,
+    thumbPosition: 'center 22%',
+  },
+  {
+    id: 'banquet-celebration',
+    title: 'Banquet Celebration',
+    subtitle: 'Family around the table with flowers and lights',
+    image: 'assets/banquet-celebration.jpg',
+    alt: 'Family gathered at a banquet table with flowers and string lights',
+    group: 'family',
+    width: 604,
+    height: 401,
+  },
   {
     id: 'birthday-cupcakes',
     title: 'Birthday Cupcakes',
@@ -61,16 +105,6 @@ export const PUZZLE_CATALOG: PuzzleDefinition[] = [
     width: 1080,
     height: 1920,
     thumbPosition: 'center 8%',
-  },
-  {
-    id: 'banquet-celebration',
-    title: 'Banquet Celebration',
-    subtitle: 'Family around the table with flowers and lights',
-    image: 'assets/banquet-celebration.jpg',
-    alt: 'Family gathered at a banquet table with flowers and string lights',
-    group: 'family',
-    width: 604,
-    height: 401,
   },
   {
     id: 'family-portrait',
@@ -121,39 +155,6 @@ export const PUZZLE_CATALOG: PuzzleDefinition[] = [
     group: 'family',
     width: 720,
     height: 540,
-  },
-  {
-    id: 'christmas-portrait',
-    title: 'Christmas Portrait',
-    subtitle: 'The three kids by the tree and fireplace',
-    image: 'assets/christmas-portrait.jpg',
-    alt: 'Holiday portrait of the three kids by the Christmas tree and fireplace',
-    group: 'family',
-    width: 720,
-    height: 960,
-    thumbPosition: 'center 22%',
-  },
-  {
-    id: 'visit-with-santa',
-    title: 'Visit with Santa',
-    subtitle: 'A throwback photo of the three kids with Santa',
-    image: 'assets/visit-with-santa.jpg',
-    alt: 'Throwback photo of the three kids visiting Santa',
-    group: 'family',
-    width: 640,
-    height: 1317,
-    thumbPosition: 'center 36%',
-  },
-  {
-    id: 'holiday-smiles',
-    title: 'Holiday Smiles',
-    subtitle: 'Mom with the two younger kids in holiday outfits',
-    image: 'assets/holiday-smiles.jpg',
-    alt: 'Mom with the two younger kids in holiday outfits',
-    group: 'family',
-    width: 1080,
-    height: 1080,
-    thumbPosition: 'center 42%',
   },
   {
     id: 'village-scene',
