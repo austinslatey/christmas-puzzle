@@ -119,9 +119,9 @@ export const PUZZLE_CATALOG: PuzzleDefinition[] = [
   {
     id: 'hard-hats-lab-coats',
     title: 'Hard Hats & Lab Coats',
-    subtitle: 'The kids in white hard hats and coats',
+    subtitle: 'The kids in hard hats and lab coats at the SPAM Museum',
     image: 'assets/hard-hats-lab-coats.jpg',
-    alt: 'The kids wearing white hard hats and lab coats',
+    alt: 'The kids wearing hard hats and lab coats at the SPAM Museum',
     group: 'family',
     width: 720,
     height: 540,
